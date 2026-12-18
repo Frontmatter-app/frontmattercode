@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@codeframe/react": ["../../packages/react/src/index.ts"],
+      "@codeframe/react/styles.css": ["../../packages/react/src/styles/codeframe.css"]
+    }
+  },
+  "include": ["src"]
+}

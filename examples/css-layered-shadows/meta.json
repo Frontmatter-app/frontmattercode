@@ -1,0 +1,11 @@
+{
+  "title": "Layered & Color-Matched CSS Shadows",
+  "activeFile": "styles.css",
+  "autoRun": true,
+  "hiddenFiles": ["index.html", "base.css"],
+  "steps": [
+    { "id": "flat", "title": "Single Shadow" },
+    { "id": "layered", "title": "5-Layer Stack" },
+    { "id": "color-matched", "title": "HSL Color-Matched" }
+  ]
+}

@@ -1,0 +1,33 @@
+.cf-root[data-cf-theme="minimal"] {
+  --cf-bg: #ffffff;
+  --cf-surface: #fafafa;
+  --cf-surface-elevated: #f4f4f5;
+  --cf-browser-bar: #fafafa;
+  --cf-border: #e4e4e7;
+  --cf-border-subtle: #f4f4f5;
+
+  --cf-text: #18181b;
+  --cf-text-muted: #71717a;
+  --cf-accent: #18181b;
+  --cf-accent-fg: #ffffff;
+
+  --cf-success: #16a34a;
+  --cf-warn: #ca8a04;
+  --cf-error: #dc2626;
+  --cf-diff-line-bg: rgba(24, 24, 27, 0.06);
+  --cf-diff-gutter: #18181b;
+
+  --cf-syn-keyword: #18181b;
+  --cf-syn-string: #047857;
+  --cf-syn-number: #b45309;
+  --cf-syn-comment: #a1a1aa;
+  --cf-syn-tag: #be185d;
+  --cf-syn-attr: #3f3f46;
+  --cf-syn-func: #1d4ed8;
+  --cf-syn-type: #0f766e;
+  --cf-syn-operator: #71717a;
+
+  --cf-radius: 4px;
+  --cf-radius-sm: 3px;
+  --cf-shadow: none;
+}

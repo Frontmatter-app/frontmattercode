@@ -1,0 +1,10 @@
+{
+  "title": "Why React Re-Renders: React.memo Pure Components",
+  "activeFile": "Decoration.js",
+  "autoRun": true,
+  "hiddenFiles": ["index.html", "main.js", "styles.css"],
+  "dependencies": {
+    "react": "19",
+    "react-dom": "19"
+  }
+}

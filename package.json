@@ -1,0 +1,17 @@
+{
+  "name": "codeframe-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.16.0",
+  "scripts": {
+    "dev": "pnpm --filter @codeframe/web dev",
+    "dev:blog": "pnpm --filter @codeframe/blog dev",
+    "dev:all": "pnpm --parallel --filter @codeframe/web --filter @codeframe/blog dev",
+    "build": "pnpm --filter @codeframe/react build && pnpm --filter @codeframe/web build && pnpm --filter @codeframe/blog build",
+    "build:pkg": "pnpm --filter @codeframe/react build",
+    "build:web": "pnpm --filter @codeframe/web build",
+    "build:blog": "pnpm --filter @codeframe/blog build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @codeframe/react test"
+  }
+}

@@ -1,0 +1,37 @@
+.cf-root[data-cf-theme="brutalist"] {
+  --cf-bg: #fffdf5;
+  --cf-surface: #ffffff;
+  --cf-surface-elevated: #fef08a;
+  --cf-browser-bar: #e0f2fe;
+  --cf-border: #09090b;
+  --cf-border-subtle: #09090b;
+
+  --cf-text: #09090b;
+  --cf-text-muted: #3f3f46;
+  --cf-accent: #ff5c00;
+  --cf-accent-fg: #ffffff;
+
+  --cf-success: #15803d;
+  --cf-warn: #b45309;
+  --cf-error: #b91c1c;
+  --cf-diff-line-bg: rgba(255, 92, 0, 0.16);
+  --cf-diff-gutter: #ff5c00;
+
+  --cf-syn-keyword: #9333ea;
+  --cf-syn-string: #15803d;
+  --cf-syn-number: #c2410c;
+  --cf-syn-comment: #71717a;
+  --cf-syn-tag: #be123c;
+  --cf-syn-attr: #0369a1;
+  --cf-syn-func: #1d4ed8;
+  --cf-syn-type: #0f766e;
+  --cf-syn-operator: #09090b;
+
+  --cf-radius: 0px;
+  --cf-radius-sm: 0px;
+  --cf-shadow: 5px 5px 0px #09090b;
+}
+
+.cf-root[data-cf-theme="brutalist"].cf-shell {
+  border-width: 2px;
+}

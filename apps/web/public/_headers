@@ -1,0 +1,2 @@
+/*
+  Permissions-Policy: language-model=(self), summarizer=(self), translator=(self), language-detector=(self), writer=(self), rewriter=(self), proofreader=(self)

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="./base.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <div class="controls">
+        <select id="type-select" aria-label="Summary type">
+          <option value="key-points">Key Points</option>
+          <option value="tldr">TL;DR</option>
+          <option value="headline">Headline</option>
+        </select>
+        <select id="length-select" aria-label="Summary length">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+        <button id="run-btn" type="button">Summarize</button>
+      </div>
+
+      <textarea id="source-text" rows="5">Chrome Built-in AI ships Gemini Nano directly inside the browser so web apps can run summarization, translation, and prompting locally on the user's device. Because inference happens offline, sensitive text never leaves the machine and developers pay zero per-token cloud bills. Developers must still check Summarizer.availability() first and listen to downloadprogress events on first use.</textarea>
+
+      <div id="progress-wrap" class="progress-wrap" hidden>
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <pre id="output" class="output"></pre>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+/* min-width: 0 unlocks shrinking below intrinsic text length so ellipsis works */
+.nav-title {
+  flex: 1;
+  min-width: 0;
+}

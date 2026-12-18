@@ -1,0 +1,10 @@
+{
+  "title": "Why React Re-Renders: Core Loop",
+  "activeFile": "App.js",
+  "autoRun": true,
+  "hiddenFiles": ["index.html", "main.js", "styles.css"],
+  "dependencies": {
+    "react": "19",
+    "react-dom": "19"
+  }
+}
