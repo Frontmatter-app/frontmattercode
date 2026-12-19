@@ -157,6 +157,17 @@ jobs:
         if: steps.detect.outputs.playwright_browsers != ''
         run: npx playwright install --with-deps ${{ steps.detect.outputs.playwright_browsers }}
 
+      - name: Ensure FFmpeg is installed for MP4 & GIF encoding
+        if: (steps.detect.outputs.chrome_version != '' || steps.detect.outputs.playwright_browsers != '') && inputs.mode != 'screenshots'
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            if [ "${{ runner.os }}" = "Linux" ]; then
+              sudo apt-get update && sudo apt-get install -y ffmpeg
+            elif [ "${{ runner.os }}" = "macOS" ]; then
+              brew install ffmpeg
+            fi
+          fi
+
       - name: Record demo videos (Linux with Xvfb)
         if: runner.os == 'Linux' && (steps.detect.outputs.chrome_version != '' || steps.detect.outputs.playwright_browsers != '')
         env:
