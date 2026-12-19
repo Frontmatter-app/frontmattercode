@@ -1,9 +1,0 @@
-.row {
-  display: flex;
-  gap: 10px;
-}
-
-/* Default flex: 0 1 auto — middle item overflows because min-width is auto */
-.nav-title {
-  flex-grow: 0;
-}

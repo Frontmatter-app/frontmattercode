@@ -1,9 +1,0 @@
-.row {
-  display: flex;
-  gap: 10px;
-}
-
-/* flex: 1 sets flex-basis: 0%, but min-width: auto still blocks shrinking! */
-.nav-title {
-  flex: 1;
-}

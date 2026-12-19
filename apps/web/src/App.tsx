@@ -3,6 +3,7 @@ import {
   type CodeframeFeatures,
   type PlaygroundExample,
   type PlaygroundLayout,
+  type PreviewRenderMode,
   THEME_PRESETS,
   type ThemePreset,
   applyEncodedStateToExample,
@@ -35,6 +36,18 @@ function parseConsoleFlag(val: string | null): boolean | 'open' {
   if (val === 'open') return 'open';
   if (val === '1' || val === 'true') return true;
   return false;
+}
+
+function parsePreviewMode(
+  previewVal: string | null,
+  videoVal: string | null,
+): PreviewRenderMode {
+  if (previewVal === 'live' || previewVal === 'video' || previewVal === 'auto') {
+    return previewVal;
+  }
+  if (videoVal === '1' || videoVal === 'true') return 'video';
+  if (videoVal === '0' || videoVal === 'false') return 'live';
+  return 'auto';
 }
 
 function appPathname(): string {
@@ -70,6 +83,7 @@ function parseRouteAndParams() {
     addressBar:
       parseTriState(params.get('addressBar') ?? params.get('browser')) ?? 'auto',
     console: parseConsoleFlag(params.get('console')),
+    previewMode: parsePreviewMode(params.get('preview'), params.get('video')),
     lineNumbers: parseBool(params.get('lines'), true),
     format: parseBool(params.get('format'), false),
     export: parseBool(params.get('export'), false),

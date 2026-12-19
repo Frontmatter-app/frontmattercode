@@ -1,70 +1,91 @@
 # codeframe
 
-Modular, zero-bloat code playground server and composable React primitives for interactive technical articles.
+Minimal code playground and embed server for interactive technical tutorials, with automatic video/GIF/screenshot capture for browser-gated features.
 
-## Workspace
-
-- `packages/react` (`@codeframe/react`): Headless `CodeframeProvider` + `useCodeframe` hook, composable primitives (`CodeframeEditor`, `CodeframePreview`, `CodeframeTabs`, `CodeframeSteps`, `CodeframeConsole`, `CodeframeSplit`), and the all-in-one `<Codeframe />` shell with zero-chrome defaults.
-- `apps/web` (`@codeframe/web` — `:5173`): Self-hosted embed server (`/embed/<example-id>`) + 1-line embed builder.
-- `apps/blog` (`@codeframe/blog` — `:5174`): Josh W. Comeau-style interactive test blog embedding live playgrounds from `:5173`.
-- `examples/`: Interactive CSS, Flexbox, React `useMemo`, Shadow Palette Generator, and Chrome Built-in AI demos.
-
-## Run Servers
+## Quick Start
 
 ```bash
 pnpm install
-pnpm dev        # Codeframe server on http://localhost:5173
-pnpm dev:blog   # Test blog server on http://localhost:5174
-pnpm dev:all    # Run both servers together
+pnpm dev      # http://localhost:5173
+pnpm build    # Build @codeframe/react and @codeframe/web
 ```
 
-## Modular Embed Server (`/embed/<example-id>`)
+## Load Any GitHub Demo
 
-By default, embeds render **zero unnecessary chrome**: single-file snippets show no tab bar, single-page snippets show no fake browser URL bar, and `Reset` appears only after the reader edits code. Opt into features per snippet via query params:
+Point `?gh=` at any GitHub folder containing HTML/CSS/JS/TS/React files (and an optional `meta.json`):
 
-| Flag | Values | Default | Behavior |
-| :--- | :--- | :--- | :--- |
-| `step` | `<id \| 1..N>` | `1` | Initial tutorial step |
-| `steps` | `1 \| 0` | `1` | Show step pills (use `steps=0` to pin one step inline) |
-| `tabs` | `auto \| 1 \| 0` | `auto` | Shown only when 2+ visible files exist |
-| `lines` | `1 \| 0` | `1` | Line numbers (`lines=0` for compact CSS/JS snippets) |
-| `layout` | `split \| stacked \| editor \| preview` | `split` | Use `preview` to serve an example folder as an interactive widget |
-| `split` | `18..82` | `52` | Initial editor width/height percentage |
-| `console` | `0 \| 1 \| open` | `0` | Console pill (`1`) or pre-expanded drawer (`open`) |
-| `addressBar` | `auto \| 1 \| 0` | `auto` | Shown automatically only when 2+ `.html` pages exist |
-| `theme` | `dark \| light \| minimal \| brutalist` | `dark` | Theme preset |
-| `accent` | `<hex>` | preset | Override `--cf-accent` to match your article palette |
+```text
+http://localhost:5173/?gh=owner/repo/path/to/demo
+```
 
-## Example Embed URLs
+Or place local demos inside an `examples/<demo-id>/` folder and open `/embed/<demo-id>`.
 
-- **Shadow Palette Generator (widget mode)**: `http://localhost:5173/embed/shadow-palette-generator?layout=preview`
-- **Shadow Palette Generator (multi-file source + live studio)**: `http://localhost:5173/embed/shadow-palette-generator`
-- **Layered CSS Shadows (pinned minimal snippet)**: `http://localhost:5173/embed/css-layered-shadows?step=flat&steps=0&lines=0`
-- **Layered CSS Shadows (3-step line diffs)**: `http://localhost:5173/embed/css-layered-shadows?step=color-matched`
-- **React `useMemo` Primes (live console open)**: `http://localhost:5173/embed/react-usememo-primes?step=unmemoized&steps=0&console=open`
-- **Flexbox `min-width: 0`**: `http://localhost:5173/embed/flexbox-hypothetical-size`
-- **Multi-Page Counter (auto address bar)**: `http://localhost:5173/embed/react-counter`
-- **Chrome Summarizer**: `http://localhost:5173/embed/chrome-built-in-ai/02-summarizer-streaming`
+## Embed Query Params
 
-## Composable React Primitives (`@codeframe/react`)
+| Param | Values | Default |
+| :--- | :--- | :--- |
+| `gh` | `owner/repo/path` | — |
+| `step` | `<id \| 1..N>` | `1` |
+| `steps` | `1 \| 0` | `1` |
+| `tabs` | `auto \| 1 \| 0` | `auto` |
+| `lines` | `1 \| 0` | `1` |
+| `layout` | `split \| stacked \| editor \| preview` | `split` |
+| `split` | `18..82` | `52` |
+| `console` | `0 \| 1 \| open` | `0` |
+| `preview` | `auto \| live \| video` | `auto` |
+| `addressBar` | `auto \| 1 \| 0` | `auto` |
+| `theme` | `dark \| light \| minimal \| brutalist` | `dark` |
+| `accent` | `<hex>` | preset |
 
-Use `<Codeframe example={example} features={{ console: 'open' }} />` or compose only the pieces you need:
+## React Component (`@codeframe/react`)
 
 ```tsx
-import {
-  CodeframeEditor,
-  CodeframePreview,
-  CodeframeProvider,
-  CodeframeSplit,
-} from '@codeframe/react';
+import { Codeframe } from '@codeframe/react';
 import '@codeframe/react/styles.css';
 
-<CodeframeProvider example={example} theme="light">
-  <div className="cf-root" data-cf-theme="light" style={{ height: 340 }}>
-    <CodeframeSplit
-      editor={<CodeframeEditor lineNumbers={false} />}
-      preview={<CodeframePreview />}
-    />
-  </div>
-</CodeframeProvider>
+<Codeframe
+  example={{
+    title: 'Counter',
+    files: {
+      'index.html': { code: '<button id="b">0</button><script type="module" src="./main.js"></script>' },
+      'main.js': { code: 'const b = document.getElementById("b"); b.onclick = () => b.textContent++' },
+    },
+  }}
+  theme="light"
+  height={360}
+/>
 ```
+
+## Browser-Gated Features & Media Capture
+
+When teaching features not yet supported across all browsers, add `requires` and `record` to a demo's `meta.json`:
+
+```json
+{
+  "title": "CSS Anchor Positioning",
+  "requires": ["anchor-name: --pin", "position-anchor: --pin"],
+  "record": {
+    "browser": "chromium",
+    "channel": "chrome-canary",
+    "flags": ["--enable-experimental-web-platform-features"],
+    "actions": [
+      { "type": "drag", "from": "#pin", "offsetX": 0, "offsetY": -160 }
+    ]
+  }
+}
+```
+
+- Supported browsers render the live preview; unsupported browsers automatically play the recorded video.
+- Every recording generates `.mp4`, `.webm`, `.gif`, and `.jpg` poster files.
+
+```bash
+pnpm record                        # Record MP4 + WebM + GIF + poster
+pnpm screenshot                    # Capture 2x Retina PNGs of every step
+pnpm record --dir=../my-tutorials  # Capture demos in an external repo
+```
+
+Optional `codeframe.config.json` in your project root configures directory layout and bottom-right watermarking (`watermark.name` and `watermark.avatar`).
+
+## License
+
+[MIT](./LICENSE)

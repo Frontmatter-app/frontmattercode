@@ -112,6 +112,7 @@ export function Codeframe({
       example={example}
       theme={theme}
       onThemeChange={onThemeChange}
+      previewMode={mergedFeatures.previewMode}
       initialStep={initialStep}
       onStepChange={onStepChange}
       onFilesChange={onFilesChange}

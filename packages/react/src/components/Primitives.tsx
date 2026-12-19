@@ -183,6 +183,12 @@ export function CodeframePreview({
     navigateTo,
     htmlPageCount,
     hasAiApis,
+    iframeAllow,
+    activeVideo,
+    activeVideoRange,
+    previewMode,
+    showingVideo,
+    setPreviewView,
     consoleEntries,
     consoleOpen,
     setConsoleOpen,
@@ -200,6 +206,7 @@ export function CodeframePreview({
   const showAddressBar =
     addressBar === true || (addressBar === 'auto' && htmlPageCount > 1);
   const showConsole = Boolean(consoleFeature);
+  const canToggleVideo = Boolean(activeVideo) && previewMode !== 'live';
 
   return (
     <MiniBrowser
@@ -216,6 +223,12 @@ export function CodeframePreview({
       onNavigate={navigateTo}
       showAddressBar={showAddressBar}
       allowBrowserAi={hasAiApis}
+      iframeAllow={iframeAllow}
+      video={activeVideo}
+      videoRange={activeVideoRange}
+      showingVideo={showingVideo}
+      canToggleVideo={canToggleVideo}
+      onToggleVideo={setPreviewView}
       showConsole={showConsole}
       consoleEntries={consoleEntries}
       consoleOpen={consoleOpen}

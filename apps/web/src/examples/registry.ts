@@ -1,15 +1,25 @@
-import type {
-  ChromeAiApiName,
-  PlaygroundExample,
-  PlaygroundFile,
-  PlaygroundStep,
+import {
+  type ChromeAiApiName,
+  type FeatureRequirement,
+  type PlaygroundExample,
+  type PlaygroundFile,
+  type PlaygroundRecordConfig,
+  type PlaygroundStep,
+  type PlaygroundStepRecordConfig,
+  type PlaygroundVideo,
+  normalizeVideo,
 } from '@codeframe/react';
+import rawExampleFiles from 'virtual:codeframe-examples';
 
 interface MetaJson {
   title?: string;
   activeFile?: string;
   entryHtml?: string;
   autoRun?: boolean;
+  requires?: FeatureRequirement;
+  allow?: string | string[];
+  video?: string | PlaygroundVideo;
+  record?: PlaygroundRecordConfig;
   aiApis?: ChromeAiApiName[];
   hiddenFiles?: string[];
   readOnlyFiles?: string[];
@@ -20,14 +30,41 @@ interface MetaJson {
     activeFile?: string;
     hiddenFiles?: string[];
     readOnlyFiles?: string[];
+    video?: string | PlaygroundVideo;
+    videoRange?: [number, number?];
+    record?: PlaygroundStepRecordConfig;
   }>;
 }
 
-const rawModules = import.meta.glob('../../../../examples/**/*', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
+const IGNORED_EXAMPLE_FILES =
+  /^(meta\.json|article\.md|README\.md|record\.(ts|mts|js|mjs))$/i;
+
+function resolveAssetUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  const trimmed = url.trim();
+  if (!trimmed || /^(https?:|data:|blob:)/i.test(trimmed)) {
+    return trimmed || undefined;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanRel = trimmed.replace(/^\.?\//, '');
+  return `${normalizedBase}${cleanRel}`;
+}
+
+function resolveVideoAssets(
+  raw?: string | PlaygroundVideo,
+): PlaygroundVideo | undefined {
+  const norm = normalizeVideo(raw);
+  if (!norm) return undefined;
+  const src = resolveAssetUrl(norm.src);
+  if (!src) return undefined;
+  return {
+    ...norm,
+    src,
+    fallbackSrc: resolveAssetUrl(norm.fallbackSrc),
+    poster: resolveAssetUrl(norm.poster),
+  };
+}
 
 function sortFileNames(names: string[], preferredFirst?: string): string[] {
   const rank = (name: string) => {
@@ -55,7 +92,7 @@ function buildFileMap(
   const readOnlySet = new Set(readOnlyFiles ?? []);
   const files: Record<string, PlaygroundFile> = {};
   const orderedNames = sortFileNames(
-    Object.keys(rawFiles).filter((n) => n !== 'meta.json'),
+    Object.keys(rawFiles).filter((n) => !IGNORED_EXAMPLE_FILES.test(n)),
     preferredActiveFile,
   );
   for (const name of orderedNames) {
@@ -68,42 +105,84 @@ function buildFileMap(
   return files;
 }
 
-function extractRelativeExamplePaths(): Record<string, string> {
-  const out: Record<string, string> = {};
-  const marker = '/examples/';
-  for (const [fullPath, content] of Object.entries(rawModules)) {
-    const idx = fullPath.indexOf(marker);
-    if (idx === -1) continue;
-    const rel = fullPath.slice(idx + marker.length);
-    if (rel) out[rel] = content;
-  }
-  return out;
+const STARTER_EXAMPLE: PlaygroundExample = {
+  id: 'starter',
+  title: 'Codeframe Starter',
+  activeFile: 'main.js',
+  files: {
+    'index.html': {
+      code: `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <button id="btn" type="button">Count: 0</button>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
+`,
+    },
+    'styles.css': {
+      code: `html, body {
+  height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: #f8fafc;
+  font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
-function buildRegistry(): Record<string, PlaygroundExample> {
-  const allRelative = extractRelativeExamplePaths();
+button {
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1.5px solid #0f172a;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+`,
+    },
+    'main.js': {
+      code: `const btn = document.getElementById('btn');
+let count = 0;
 
-  // Discover example roots by locating every directory with a `meta.json`
+btn.addEventListener('click', () => {
+  count += 1;
+  btn.textContent = \`Count: \${count}\`;
+});
+`,
+    },
+  },
+};
+
+function buildRegistry(): Record<string, PlaygroundExample> {
+  const allRelative = rawExampleFiles;
+  if (Object.keys(allRelative).length === 0) {
+    return { starter: STARTER_EXAMPLE };
+  }
+
   const metaRoots = Object.keys(allRelative)
-    .filter((rel) => rel.endsWith('/meta.json'))
-    .map((rel) => rel.slice(0, -'/meta.json'.length))
+    .filter((rel) => rel === 'meta.json' || rel.endsWith('/meta.json'))
+    .map((rel) =>
+      rel === 'meta.json' ? '.' : rel.slice(0, -'/meta.json'.length),
+    )
     .sort((a, b) => b.length - a.length);
 
   const buckets: Record<string, Record<string, string>> = {};
 
   for (const [rel, content] of Object.entries(allRelative)) {
-    const matchedRoot = metaRoots.find((root) => rel.startsWith(`${root}/`));
-    let exampleId: string;
-    let fileRel: string;
+    const matchedRoot = metaRoots.find((root) =>
+      root === '.' ? true : rel.startsWith(`${root}/`),
+    );
+    if (!matchedRoot) continue;
 
-    if (matchedRoot) {
-      exampleId = matchedRoot;
-      fileRel = rel.slice(matchedRoot.length + 1);
-    } else {
-      const parts = rel.split('/');
-      exampleId = parts[0] ?? '';
-      fileRel = parts.slice(1).join('/');
-    }
+    const exampleId = matchedRoot === '.' ? 'default' : matchedRoot;
+    const fileRel =
+      matchedRoot === '.' ? rel : rel.slice(matchedRoot.length + 1);
 
     if (!exampleId || !fileRel) continue;
     buckets[exampleId] ??= {};
@@ -162,11 +241,16 @@ function buildRegistry(): Record<string, PlaygroundExample> {
           title: stepMeta?.title ?? folder,
           files,
           activeFile: stepActive,
+          video: resolveVideoAssets(stepMeta?.video),
+          videoRange: stepMeta?.videoRange,
+          record: stepMeta?.record,
         };
       });
     }
 
     const primaryFiles = steps ? steps[0].files : baseFiles;
+    if (Object.keys(primaryFiles).length === 0) continue;
+
     const firstVisible = Object.keys(primaryFiles).find(
       (name) => !primaryFiles[name].hidden,
     );
@@ -175,23 +259,25 @@ function buildRegistry(): Record<string, PlaygroundExample> {
       id,
       title: meta.title ?? id,
       files: primaryFiles,
-      activeFile: meta.activeFile ?? firstVisible ?? Object.keys(primaryFiles)[0],
+      activeFile:
+        meta.activeFile ?? firstVisible ?? Object.keys(primaryFiles)[0],
       entryHtml: meta.entryHtml,
       autoRun: meta.autoRun,
+      requires: meta.requires,
+      allow: meta.allow,
+      video: resolveVideoAssets(meta.video),
+      record: meta.record,
       aiApis: meta.aiApis,
       dependencies: meta.dependencies,
       steps,
     };
   }
 
-  return examples;
+  return Object.keys(examples).length > 0
+    ? examples
+    : { starter: STARTER_EXAMPLE };
 }
 
 export const BUILTIN_EXAMPLES = buildRegistry();
 export const BUILTIN_EXAMPLE_LIST = Object.values(BUILTIN_EXAMPLES);
-export const DEFAULT_EXAMPLE_ID =
-  'shadow-palette-generator' in BUILTIN_EXAMPLES
-    ? 'shadow-palette-generator'
-    : 'css-layered-shadows' in BUILTIN_EXAMPLES
-      ? 'css-layered-shadows'
-      : BUILTIN_EXAMPLE_LIST[0]?.id ?? '';
+export const DEFAULT_EXAMPLE_ID = BUILTIN_EXAMPLE_LIST[0]?.id ?? 'starter';

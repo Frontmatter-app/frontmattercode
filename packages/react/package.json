@@ -1,9 +1,26 @@
 {
   "name": "@codeframe/react",
   "version": "0.1.0",
-  "description": "Open-source, CSS-variable-themeable interactive code playground with a built-in mini-browser and dual-mode Chrome Built-in AI bridge.",
+  "description": "Composable, zero-bloat React code playground with multi-step diffs and automatic video fallbacks.",
   "type": "module",
   "license": "MIT",
+  "author": "Spruce Emmanuel (https://github.com/iamspruce)",
+  "homepage": "https://github.com/iamspruce/codeframe",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iamspruce/codeframe.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/iamspruce/codeframe/issues"
+  },
+  "keywords": [
+    "code-playground",
+    "sandbox",
+    "interactive-tutorial",
+    "codemirror",
+    "react"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

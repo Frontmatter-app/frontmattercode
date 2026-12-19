@@ -35,15 +35,37 @@ export {
   encodePlaygroundState,
 } from './loaders/urlHash';
 export type { EncodedPlaygroundPayload } from './loaders/urlHash';
+export {
+  buildIframeAllowAttr,
+  checkFeatureSupport,
+  hasGlobalApiPath,
+  normalizeVideo,
+  resolveActiveVideo,
+} from './capabilities';
+export type {
+  ActiveVideoResolution,
+  CapabilityCheckEnv,
+  CapabilitySupportResult,
+} from './capabilities';
 export { THEME_PRESETS, themeOverridesToStyle } from './themes';
 export type {
   ChromeAiApiName,
   CodeframeFeatures,
   CodeframeProps,
   ConsoleEntry,
+  FeatureRequirement,
+  FeatureRequirementObject,
   PlaygroundExample,
   PlaygroundFile,
   PlaygroundLayout,
+  PlaygroundRecordConfig,
   PlaygroundStep,
+  PlaygroundStepRecordConfig,
+  PlaygroundVideo,
+  PreviewRenderMode,
+  RecordAction,
+  RecordActionTarget,
+  RecordBrowserChannel,
+  RecordBrowserEngine,
   ThemePreset,
 } from './types';

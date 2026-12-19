@@ -8,6 +8,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import {
+  buildIframeAllowAttr,
+  checkFeatureSupport,
+  resolveActiveVideo,
+} from '../capabilities';
 import { buildPreviewDocument } from '../compiler/buildDocument';
 import { getChangedLineNumbers } from '../compiler/diff';
 import { classifyFile, normalizeVirtualPath } from '../compiler/transpile';
@@ -19,6 +24,8 @@ import type {
   PlaygroundExample,
   PlaygroundFile,
   PlaygroundStep,
+  PlaygroundVideo,
+  PreviewRenderMode,
   ThemePreset,
 } from '../types';
 
@@ -139,6 +146,14 @@ export interface CodeframeContextValue {
   reloadPreview: () => void;
   navigateTo: (path: string) => void;
   hasAiApis: boolean;
+  iframeAllow: string;
+  isFeatureSupported: boolean;
+  missingFeatures: string[];
+  activeVideo?: PlaygroundVideo;
+  activeVideoRange?: [number, number?];
+  previewMode: PreviewRenderMode;
+  showingVideo: boolean;
+  setPreviewView: (view: 'live' | 'video') => void;
   consoleEntries: ConsoleEntry[];
   consoleOpen: boolean;
   setConsoleOpen: (open: boolean) => void;
@@ -164,6 +179,7 @@ export interface CodeframeProviderProps {
   example: PlaygroundExample;
   theme?: ThemePreset;
   onThemeChange?: (theme: ThemePreset) => void;
+  previewMode?: PreviewRenderMode;
   initialStep?: number | string;
   onStepChange?: (stepIndex: number, stepId: string) => void;
   onFilesChange?: (files: Record<string, PlaygroundFile>) => void;
@@ -174,6 +190,7 @@ export function CodeframeProvider({
   example,
   theme: controlledTheme,
   onThemeChange,
+  previewMode = 'auto',
   initialStep,
   onStepChange,
   onFilesChange,
@@ -218,6 +235,9 @@ export function CodeframeProvider({
   const [consoleEntries, setConsoleEntries] = useState<ConsoleEntry[]>([]);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [previewOverride, setPreviewOverride] = useState<
+    'live' | 'video' | null
+  >(null);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -227,7 +247,12 @@ export function CodeframeProvider({
 
   useEffect(() => {
     setActiveStepIndex(resolveStepIndex(example.steps, initialStep));
+    setPreviewOverride(null);
   }, [example, initialStep]);
+
+  useEffect(() => {
+    setPreviewOverride(null);
+  }, [previewMode]);
 
   useEffect(() => {
     const next = cloneFiles(initialFiles);
@@ -302,6 +327,25 @@ export function CodeframeProvider({
   }, [navigateTo]);
 
   const hasAiApis = Boolean(example.aiApis && example.aiApis.length > 0);
+  const iframeAllow = useMemo(() => buildIframeAllowAttr(example), [example]);
+
+  const capabilitySupport = useMemo(
+    () => checkFeatureSupport(example.requires, example.aiApis),
+    [example.requires, example.aiApis],
+  );
+
+  const resolvedVideo = useMemo(
+    () => resolveActiveVideo(example, activeStepIndex),
+    [example, activeStepIndex],
+  );
+
+  const showingVideo = useMemo(() => {
+    if (!resolvedVideo) return false;
+    if (previewOverride !== null) return previewOverride === 'video';
+    if (previewMode === 'video') return true;
+    if (previewMode === 'live') return false;
+    return !capabilitySupport.supported;
+  }, [resolvedVideo, previewOverride, previewMode, capabilitySupport.supported]);
 
   const built = useMemo(
     () =>
@@ -506,6 +550,14 @@ export function CodeframeProvider({
     },
     navigateTo,
     hasAiApis,
+    iframeAllow,
+    isFeatureSupported: capabilitySupport.supported,
+    missingFeatures: capabilitySupport.missing,
+    activeVideo: resolvedVideo?.video,
+    activeVideoRange: resolvedVideo?.range,
+    previewMode,
+    showingVideo,
+    setPreviewView: (view) => setPreviewOverride(view),
     consoleEntries,
     consoleOpen,
     setConsoleOpen,

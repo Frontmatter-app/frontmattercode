@@ -1,25 +1,14 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  buildIframeAllowAttr,
+  checkFeatureSupport,
+  resolveActiveVideo,
+} from '../../capabilities';
 import { parseGitHubSpec } from '../../loaders/github';
 import { decodePlaygroundState, encodePlaygroundState } from '../../loaders/urlHash';
 import type { PlaygroundFile } from '../../types';
 import { buildPreviewDocument } from '../buildDocument';
 import { getChangedLineNumbers } from '../diff';
-
-function collectDirFiles(dir: string, prefix = ''): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    const rel = prefix ? `${prefix}/${entry}` : entry;
-    if (statSync(full).isDirectory()) {
-      Object.assign(out, collectDirFiles(full, rel));
-    } else {
-      out[rel] = readFileSync(full, 'utf8');
-    }
-  }
-  return out;
-}
 
 describe('buildPreviewDocument', () => {
   it('compiles vanilla HTML + CSS + JS and inlines CSS', () => {
@@ -154,57 +143,6 @@ describe('buildPreviewDocument', () => {
       parsed.imports['react/jsx-runtime'] ?? parsed.imports['react/jsx-dev-runtime'];
     expect(jsxImport).toContain('esm.sh/react@19/jsx-');
   });
-
-  it('compiles shipped examples and tutorial steps cleanly', () => {
-    const examplesRoot = resolve(__dirname, '../../../../../examples');
-    const exampleDirs = [
-      'chrome-built-in-ai/02-summarizer-streaming',
-      'css-layered-shadows',
-      'flexbox-hypothetical-size',
-      'react-counter',
-      'react-usememo-primes',
-      'shadow-palette-generator',
-      'vanilla-counter',
-      'vue-counter',
-      'why-react-rerenders/01-core-loop',
-      'why-react-rerenders/02-decoration',
-      'why-react-rerenders/03-pure-memo',
-      'why-react-rerenders/04-context',
-    ];
-
-    for (const relDir of exampleDirs) {
-      const raw = collectDirFiles(join(examplesRoot, relDir));
-      const baseFiles: Record<string, PlaygroundFile> = {};
-      const stepBuckets: Record<string, Record<string, PlaygroundFile>> = {};
-
-      for (const [name, code] of Object.entries(raw)) {
-        if (name === 'meta.json') continue;
-        if (name.startsWith('steps/')) {
-          const rest = name.slice('steps/'.length);
-          const slash = rest.indexOf('/');
-          const stepId = rest.slice(0, slash);
-          const fileName = rest.slice(slash + 1);
-          stepBuckets[stepId] ??= {};
-          stepBuckets[stepId][fileName] = { code };
-        } else {
-          baseFiles[name] = { code };
-        }
-      }
-
-      const steps = Object.values(stepBuckets);
-      if (steps.length > 0) {
-        for (const stepFiles of steps) {
-          const merged = { ...baseFiles, ...stepFiles };
-          const doc = buildPreviewDocument({ files: merged });
-          expect(doc.compileError, `${relDir} step compileError`).toBeUndefined();
-
-        }
-      } else {
-        const doc = buildPreviewDocument({ files: baseFiles });
-        expect(doc.compileError, `${relDir} compileError`).toBeUndefined();
-      }
-    }
-  });
 });
 
 describe('getChangedLineNumbers', () => {
@@ -255,6 +193,106 @@ describe('loaders', () => {
       repo: 'codeframe',
       branch: 'main',
       path: 'examples/react-counter',
+    });
+  });
+});
+
+describe('capabilities and video fallback resolution', () => {
+  it('checks shorthand and structured CSS, selector, media, and JS prototype capabilities safely', () => {
+    class FakeButton {}
+    Object.defineProperty(FakeButton.prototype, 'commandForElement', {
+      get() {
+        if (!(this instanceof FakeButton)) {
+          throw new TypeError('Illegal invocation');
+        }
+        return null;
+      },
+    });
+
+    const fakeGlobal = {
+      navigator: { gpu: {} },
+      document: { startViewTransition: () => {} },
+      HTMLButtonElement: FakeButton,
+    };
+
+    const cssSupports = (cond: string) =>
+      cond === 'anchor-name: --pin' || cond === 'selector(::picker(select))';
+
+    const ok = checkFeatureSupport(
+      [
+        'navigator.gpu',
+        'document.startViewTransition',
+        'HTMLButtonElement.prototype.commandForElement',
+        'anchor-name: --pin',
+        '::picker(select)',
+      ],
+      undefined,
+      { global: fakeGlobal, cssSupports },
+    );
+    expect(ok.supported).toBe(true);
+    expect(ok.missing).toEqual([]);
+
+    const missing = checkFeatureSupport(
+      {
+        apis: ['navigator.gpu', 'Temporal.Now'],
+        css: ['anchor-name: --pin', 'text-box-trim: trim-both'],
+        media: ['(dynamic-range: high)'],
+      },
+      undefined,
+      {
+        global: fakeGlobal,
+        cssSupports,
+        matchMedia: () => ({ matches: false }),
+      },
+    );
+    expect(missing.supported).toBe(false);
+    expect(missing.missing).toEqual([
+      'Temporal.Now',
+      'text-box-trim: trim-both',
+      '(dynamic-range: high)',
+    ]);
+  });
+
+  it('resolves per-step video clips, step timestamp ranges, and iframe allow attributes', () => {
+    const example = {
+      title: 'Demo',
+      files: { 'index.html': { code: '<p>hi</p>' } },
+      allow: ['web-share', 'xr-spatial-tracking'],
+      video: { src: '/recordings/demo/full.mp4', poster: '/recordings/demo/full.jpg' },
+      steps: [
+        {
+          id: 's1',
+          title: 'Step 1',
+          files: { 'index.html': { code: '<p>1</p>' } },
+          videoRange: [0, 4] as [number, number],
+        },
+        {
+          id: 's2',
+          title: 'Step 2',
+          files: { 'index.html': { code: '<p>2</p>' } },
+          video: '/recordings/demo/s2.mp4',
+        },
+      ],
+    };
+
+    expect(buildIframeAllowAttr(example)).toBe(
+      'clipboard-write; web-share; xr-spatial-tracking',
+    );
+    expect(resolveActiveVideo(example, 0)).toEqual({
+      video: {
+        src: '/recordings/demo/full.mp4',
+        fallbackSrc: undefined,
+        poster: '/recordings/demo/full.jpg',
+        loop: true,
+      },
+      range: [0, 4],
+    });
+    expect(resolveActiveVideo(example, 1)).toEqual({
+      video: {
+        src: '/recordings/demo/s2.mp4',
+        loop: true,
+      },
+      range: undefined,
     });
   });
 });

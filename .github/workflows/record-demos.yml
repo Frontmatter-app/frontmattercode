@@ -1,0 +1,210 @@
+name: Record Demo Videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Capture mode'
+        required: false
+        type: choice
+        options:
+          - videos
+          - screenshots
+          - both
+        default: videos
+      example:
+        description: 'Example ID filter (leave blank for all examples with "record")'
+        required: false
+        default: ''
+      runner:
+        description: 'Runner OS (use macos-15 for Apple Silicon GPU / WebKit / On-Device AI)'
+        required: false
+        type: choice
+        options:
+          - ubuntu-latest
+          - macos-15
+        default: ubuntu-latest
+      browser:
+        description: 'Browser engine override'
+        required: false
+        type: choice
+        options:
+          - auto
+          - chromium
+          - firefox
+          - webkit
+        default: auto
+      channel:
+        description: 'Branded Chrome/Edge channel override'
+        required: false
+        type: choice
+        options:
+          - auto
+          - chrome
+          - chrome-beta
+          - chrome-dev
+          - chrome-canary
+          - msedge-dev
+        default: auto
+      extra_flag:
+        description: 'Optional extra browser CLI flag'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'examples/**'
+      - '!examples/**/meta.json'
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Detect required browsers and channels
+        id: detect
+        env:
+          INPUT_MODE: ${{ inputs.mode || 'videos' }}
+          INPUT_EXAMPLE: ${{ inputs.example || '' }}
+          INPUT_BROWSER: ${{ inputs.browser || 'auto' }}
+          INPUT_CHANNEL: ${{ inputs.channel || 'auto' }}
+          IS_DISPATCH: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return [];
+            if (fs.existsSync(path.join(dir, 'meta.json'))) return [dir];
+            let out = [];
+            for (const e of fs.readdirSync(dir)) {
+              if (e.startsWith('.')) continue;
+              const full = path.join(dir, e);
+              if (fs.statSync(full).isDirectory()) out = out.concat(walk(full));
+            }
+            return out;
+          }
+
+          const mode = process.env.INPUT_MODE || 'videos';
+          const filter = process.env.INPUT_EXAMPLE.trim();
+          const forceBrowser = process.env.INPUT_BROWSER !== 'auto' ? process.env.INPUT_BROWSER : '';
+          const forceChannel = process.env.INPUT_CHANNEL !== 'auto' ? process.env.INPUT_CHANNEL : '';
+          const ciOnly = process.env.IS_DISPATCH !== 'true';
+
+          const engines = new Set();
+          let chromeChannel = '';
+          const rank = { stable: 1, beta: 2, dev: 3, canary: 4 };
+          const mapChrome = {
+            chrome: 'stable',
+            'chrome-beta': 'beta',
+            'chrome-dev': 'dev',
+            'chrome-canary': 'canary',
+          };
+
+          for (const dir of walk('examples')) {
+            const id = path.relative('examples', dir).replace(/\\/g, '/');
+            const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+            if (ciOnly && meta.record?.ci === false) continue;
+            if (filter ? !(id === filter || id.includes(filter)) : (mode !== 'screenshots' && !meta.record)) continue;
+
+            const eng = forceBrowser || meta.record?.browser || 'chromium';
+            const ch = forceChannel || meta.record?.channel || '';
+            if (ch && mapChrome[ch]) {
+              const mapped = mapChrome[ch];
+              if (!chromeChannel || rank[mapped] > rank[chromeChannel]) {
+                chromeChannel = mapped;
+              }
+            } else {
+              engines.add(eng);
+            }
+          }
+
+          const outPath = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(outPath, `playwright_browsers=${Array.from(engines).join(' ')}\n`);
+          fs.appendFileSync(outPath, `chrome_version=${chromeChannel}\n`);
+          EOF
+
+      - name: Install branded Google Chrome (${{ steps.detect.outputs.chrome_version }})
+        id: setup-chrome
+        if: steps.detect.outputs.chrome_version != ''
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: ${{ steps.detect.outputs.chrome_version }}
+          install-dependencies: true
+
+      - name: Install Playwright browsers (${{ steps.detect.outputs.playwright_browsers }})
+        if: steps.detect.outputs.playwright_browsers != ''
+        run: npx playwright install --with-deps ${{ steps.detect.outputs.playwright_browsers }}
+
+      - name: Record demo videos (Linux with Xvfb)
+        if: runner.os == 'Linux' && (steps.detect.outputs.chrome_version != '' || steps.detect.outputs.playwright_browsers != '')
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          ARGS=("--mode=${{ inputs.mode || 'videos' }}")
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            ARGS+=(--ci)
+          fi
+          if [ -n "${{ inputs.example }}" ]; then
+            ARGS+=("${{ inputs.example }}")
+          fi
+          if [ -n "${{ inputs.browser }}" ] && [ "${{ inputs.browser }}" != "auto" ]; then
+            ARGS+=("--browser=${{ inputs.browser }}")
+          fi
+          if [ -n "${{ inputs.channel }}" ] && [ "${{ inputs.channel }}" != "auto" ]; then
+            ARGS+=("--channel=${{ inputs.channel }}")
+          fi
+          if [ -n "${{ inputs.extra_flag }}" ]; then
+            ARGS+=("--flag=${{ inputs.extra_flag }}")
+          fi
+          xvfb-run --auto-servernum --server-args="-screen 0 1440x960x24" pnpm record "${ARGS[@]}"
+
+      - name: Record demo videos (macOS)
+        if: runner.os == 'macOS' && (steps.detect.outputs.chrome_version != '' || steps.detect.outputs.playwright_browsers != '')
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          ARGS=("--mode=${{ inputs.mode || 'videos' }}")
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            ARGS+=(--ci)
+          fi
+          if [ -n "${{ inputs.example }}" ]; then
+            ARGS+=("${{ inputs.example }}")
+          fi
+          if [ -n "${{ inputs.browser }}" ] && [ "${{ inputs.browser }}" != "auto" ]; then
+            ARGS+=("--browser=${{ inputs.browser }}")
+          fi
+          if [ -n "${{ inputs.channel }}" ] && [ "${{ inputs.channel }}" != "auto" ]; then
+            ARGS+=("--channel=${{ inputs.channel }}")
+          fi
+          if [ -n "${{ inputs.extra_flag }}" ]; then
+            ARGS+=("--flag=${{ inputs.extra_flag }}")
+          fi
+          pnpm record "${ARGS[@]}"
+
+      - name: Commit updated recordings and screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/public/recordings apps/web/public/screenshots examples
+          if ! git diff --cached --quiet; then
+            git commit -m "Update recorded demo videos and screenshots"
+            git push
+          fi

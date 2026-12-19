@@ -1,8 +1,15 @@
+import {
+  normalizeVideo,
+} from '../capabilities';
 import type {
   ChromeAiApiName,
+  FeatureRequirement,
   PlaygroundExample,
   PlaygroundFile,
+  PlaygroundRecordConfig,
   PlaygroundStep,
+  PlaygroundStepRecordConfig,
+  PlaygroundVideo,
 } from '../types';
 
 export interface ParsedGitHubSpec {
@@ -25,6 +32,9 @@ interface MetaJsonStep {
   activeFile?: string;
   hiddenFiles?: string[];
   readOnlyFiles?: string[];
+  video?: string | PlaygroundVideo;
+  videoRange?: [number, number?];
+  record?: PlaygroundStepRecordConfig;
 }
 
 interface MetaJson {
@@ -32,11 +42,51 @@ interface MetaJson {
   activeFile?: string;
   entryHtml?: string;
   autoRun?: boolean;
+  requires?: FeatureRequirement;
+  allow?: string | string[];
+  video?: string | PlaygroundVideo;
+  record?: PlaygroundRecordConfig;
   aiApis?: ChromeAiApiName[];
   hiddenFiles?: string[];
   readOnlyFiles?: string[];
   dependencies?: Record<string, string>;
   steps?: MetaJsonStep[];
+}
+
+const IGNORED_EXAMPLE_FILES =
+  /^(meta\.json|article\.md|README\.md|record\.(ts|mts|js|mjs))$/i;
+const IGNORED_GITHUB_DIRS = new Set(['media', 'recordings', 'screenshots']);
+const IGNORED_BINARY_EXT =
+  /\.(mp4|webm|mov|gif|png|jpe?g|webp|avif|ico|pdf|zip|woff2?)$/i;
+
+function resolveGitHubVideo(
+  raw: string | PlaygroundVideo | undefined,
+  parsed: ParsedGitHubSpec,
+): PlaygroundVideo | undefined {
+  const norm = normalizeVideo(raw);
+  if (!norm) return undefined;
+  const branch = parsed.branch ?? 'HEAD';
+  const rawRoot = `https://raw.githubusercontent.com/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}/${encodeURIComponent(branch)}`;
+
+  const mapUrl = (u?: string) => {
+    if (!u) return undefined;
+    const trimmed = u.trim();
+    if (!trimmed || /^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+    if (trimmed.startsWith('/')) {
+      return `${rawRoot}/${trimmed.replace(/^\/+/, '')}`;
+    }
+    const cleanRel = trimmed.replace(/^\.\//, '');
+    const joined = [parsed.path, cleanRel].filter(Boolean).join('/');
+    return `${rawRoot}/${joined}`;
+  };
+  const src = mapUrl(norm.src);
+  if (!src) return undefined;
+  return {
+    ...norm,
+    src,
+    fallbackSrc: mapUrl(norm.fallbackSrc),
+    poster: mapUrl(norm.poster),
+  };
 }
 
 export function parseGitHubSpec(spec: string): ParsedGitHubSpec {
@@ -114,8 +164,10 @@ async function collectFiles(
     list.map(async (item) => {
       const relName = prefix ? `${prefix}/${item.name}` : item.name;
       if (item.type === 'file' && item.download_url) {
+        if (IGNORED_BINARY_EXT.test(item.name)) return;
         out[relName] = await fetchText(item.download_url);
       } else if (item.type === 'dir' && depth < 5) {
+        if (IGNORED_GITHUB_DIRS.has(item.name)) return;
         await collectFiles(owner, repo, item.path, branch, relName, depth + 1, out);
       }
     }),
@@ -131,7 +183,7 @@ function applyFileMeta(
   const readOnlySet = new Set(readOnlyFiles ?? []);
   const result: Record<string, PlaygroundFile> = {};
   for (const [name, code] of Object.entries(rawFiles)) {
-    if (name === 'meta.json') continue;
+    if (IGNORED_EXAMPLE_FILES.test(name)) continue;
     result[name] = {
       code,
       hidden: hiddenSet.has(name),
@@ -196,6 +248,9 @@ export async function loadExampleFromGitHub(spec: string): Promise<PlaygroundExa
         title: stepMeta?.title ?? folder,
         files: stepFiles,
         activeFile: stepMeta?.activeFile ?? meta.activeFile,
+        video: resolveGitHubVideo(stepMeta?.video, parsed),
+        videoRange: stepMeta?.videoRange,
+        record: stepMeta?.record,
       };
     });
   }
@@ -215,6 +270,10 @@ export async function loadExampleFromGitHub(spec: string): Promise<PlaygroundExa
     activeFile: meta.activeFile ?? visibleFileNames[0] ?? Object.keys(primaryFiles)[0],
     entryHtml: meta.entryHtml,
     autoRun: meta.autoRun,
+    requires: meta.requires,
+    allow: meta.allow,
+    video: resolveGitHubVideo(meta.video, parsed),
+    record: meta.record,
     aiApis: meta.aiApis,
     dependencies: meta.dependencies,
     steps,
