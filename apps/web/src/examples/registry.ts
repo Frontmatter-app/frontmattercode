@@ -8,7 +8,7 @@ import {
   type PlaygroundStepRecordConfig,
   type PlaygroundVideo,
   normalizeVideo,
-} from '@codeframe/react';
+} from '@frontmattercode/react';
 import rawExampleFiles from 'virtual:codeframe-examples';
 
 interface MetaJson {

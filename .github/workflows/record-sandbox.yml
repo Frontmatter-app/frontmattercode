@@ -1,0 +1,95 @@
+name: Record Sandbox
+
+on:
+  workflow_call:
+    inputs:
+      demo:
+        description: Optional demo folder name to record (records all if omitted)
+        required: false
+        type: string
+        default: ''
+      dir:
+        description: Directory containing demos relative to repo root
+        required: false
+        type: string
+        default: '.'
+    permissions:
+      contents: write
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Optional demo folder name to record (records all if omitted)
+        required: false
+        type: string
+        default: ''
+      dir:
+        description: Directory containing demos relative to repo root
+        required: false
+        type: string
+        default: '.'
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout calling repository
+        uses: actions/checkout@v4
+
+      - name: Checkout frontmattercode recorder
+        uses: actions/checkout@v4
+        with:
+          repository: Frontmatter-app/frontmattercode
+          path: .frontmattercode-runner
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: .frontmattercode-runner/pnpm-lock.yaml
+
+      - name: Install system media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg xvfb
+
+      - name: Install recorder dependencies & Playwright Chromium
+        working-directory: .frontmattercode-runner
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Record sandbox demos
+        working-directory: .frontmattercode-runner
+        env:
+          DEMO_TARGET: ${{ inputs.demo }}
+          DEMO_DIR: ${{ inputs.dir }}
+        run: |
+          ARGS="--dir=../${DEMO_DIR}"
+          if [ -n "$DEMO_TARGET" ]; then
+            ARGS="${ARGS} --demo=${DEMO_TARGET}"
+          fi
+          xvfb-run --auto-servernum node --experimental-strip-types scripts/record-demos.ts $ARGS
+
+      - name: Clean up runner checkout
+        run: rm -rf .frontmattercode-runner
+
+      - name: Commit recorded media if changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "frontmattercode-bot"
+            git config user.email "bot@frontmatter.app"
+            git add -A
+            git commit -m "chore: update recorded sandbox media"
+            git push
+          else
+            echo "No recorded media changes to commit."
+          fi

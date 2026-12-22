@@ -9,8 +9,8 @@ import {
   applyEncodedStateToExample,
   decodePlaygroundState,
   loadExampleFromGitHub,
-} from '@codeframe/react';
-import '@codeframe/react/styles.css';
+} from '@frontmattercode/react';
+import '@frontmattercode/react/styles.css';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import './App.css';
 import {

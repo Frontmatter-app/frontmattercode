@@ -139,11 +139,11 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@codeframe/react/styles.css': resolve(
+      '@frontmattercode/react/styles.css': resolve(
         __dirname,
         '../../packages/react/src/styles/codeframe.css',
       ),
-      '@codeframe/react': resolve(__dirname, '../../packages/react/src/index.ts'),
+      '@frontmattercode/react': resolve(__dirname, '../../packages/react/src/index.ts'),
     },
   },
   build: {

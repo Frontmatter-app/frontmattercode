@@ -14,7 +14,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@codeframe/react':
+      '@frontmattercode/react':
         specifier: workspace:*
         version: link:../../packages/react
       lucide-react:

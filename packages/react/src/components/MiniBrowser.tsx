@@ -215,7 +215,7 @@ export function MiniBrowser({
               ref={iframeRef}
               key={reloadKey}
               className="cf-iframe"
-              title="Codeframe Preview"
+              title="Frontmatter Code Preview"
               srcDoc={srcDoc}
               allow={resolvedAllow}
             />

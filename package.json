@@ -7,16 +7,16 @@
   "author": "Spruce Emmanuel (https://github.com/iamspruce)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/iamspruce/codeframe.git"
+    "url": "https://github.com/Frontmatter-app/frontmattercode.git"
   },
   "packageManager": "pnpm@11.16.0",
   "scripts": {
     "dev": "pnpm --filter @codeframe/web dev",
-    "build": "pnpm --filter @codeframe/react build && pnpm --filter @codeframe/web build",
-    "build:pkg": "pnpm --filter @codeframe/react build",
+    "build": "pnpm --filter @frontmattercode/react build && pnpm --filter @codeframe/web build",
+    "build:pkg": "pnpm --filter @frontmattercode/react build",
     "build:web": "pnpm --filter @codeframe/web build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @codeframe/react test",
+    "test": "pnpm --filter @frontmattercode/react test",
     "record": "node --experimental-strip-types scripts/record-demos.ts",
     "screenshot": "node --experimental-strip-types scripts/record-demos.ts --mode=screenshots"
   },

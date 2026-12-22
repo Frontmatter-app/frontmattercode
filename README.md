@@ -7,7 +7,7 @@ Minimal code playground and embed server for interactive technical tutorials, wi
 ```bash
 pnpm install
 pnpm dev      # http://localhost:5173
-pnpm build    # Build @codeframe/react and @codeframe/web
+pnpm build    # Build @frontmattercode/react and @codeframe/web
 ```
 
 ## Load Any GitHub Demo
@@ -37,11 +37,11 @@ Or place local demos inside an `examples/<demo-id>/` folder and open `/embed/<de
 | `theme` | `dark \| light \| minimal \| brutalist` | `dark` |
 | `accent` | `<hex>` | preset |
 
-## React Component (`@codeframe/react`)
+## React Component (`@frontmattercode/react`)
 
 ```tsx
-import { Codeframe } from '@codeframe/react';
-import '@codeframe/react/styles.css';
+import { Codeframe } from '@frontmattercode/react';
+import '@frontmattercode/react/styles.css';
 
 <Codeframe
   example={{

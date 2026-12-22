@@ -1,18 +1,18 @@
 {
-  "name": "@codeframe/react",
+  "name": "@frontmattercode/react",
   "version": "0.1.0",
   "description": "Composable, zero-bloat React code playground with multi-step diffs and automatic video fallbacks.",
   "type": "module",
   "license": "MIT",
   "author": "Spruce Emmanuel (https://github.com/iamspruce)",
-  "homepage": "https://github.com/iamspruce/codeframe",
+  "homepage": "https://github.com/Frontmatter-app/frontmattercode",
   "repository": {
     "type": "git",
-    "url": "https://github.com/iamspruce/codeframe.git",
+    "url": "https://github.com/Frontmatter-app/frontmattercode.git",
     "directory": "packages/react"
   },
   "bugs": {
-    "url": "https://github.com/iamspruce/codeframe/issues"
+    "url": "https://github.com/Frontmatter-app/frontmattercode/issues"
   },
   "keywords": [
     "code-playground",

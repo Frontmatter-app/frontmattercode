@@ -184,6 +184,8 @@ export interface PlaygroundFile {
   code: string;
   hidden?: boolean;
   readOnly?: boolean;
+  /** 1-based line numbers to highlight in the code editor. */
+  highlightLines?: number[];
 }
 
 export interface PlaygroundStep {

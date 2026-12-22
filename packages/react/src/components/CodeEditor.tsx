@@ -141,6 +141,7 @@ export function CodeEditor({
           showLineNumbers ? [cmLineNumbers(), highlightActiveLineGutter()] : [],
         ),
         highlightActiveLine(),
+        EditorView.lineWrapping,
         history(),
         indentOnInput(),
         bracketMatching(),

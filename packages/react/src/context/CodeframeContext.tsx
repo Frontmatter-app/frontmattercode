@@ -358,10 +358,19 @@ export function CodeframeProvider({
   );
 
   const diffLines = useMemo(() => {
-    if (!steps || activeStepIndex === 0) return undefined;
-    const prevCode = steps[activeStepIndex - 1]?.files[activeFile]?.code;
-    const currCode = files[activeFile]?.code ?? '';
-    return getChangedLineNumbers(prevCode, currCode);
+    const manual = files[activeFile]?.highlightLines;
+    const stepDiff =
+      steps && activeStepIndex > 0
+        ? getChangedLineNumbers(
+            steps[activeStepIndex - 1]?.files[activeFile]?.code,
+            files[activeFile]?.code ?? '',
+          )
+        : undefined;
+
+    if (!manual?.length) return stepDiff;
+    const merged = new Set<number>(stepDiff ?? []);
+    for (const line of manual) merged.add(line);
+    return merged;
   }, [steps, activeStepIndex, activeFile, files]);
 
   const isDirty = useMemo(() => {
