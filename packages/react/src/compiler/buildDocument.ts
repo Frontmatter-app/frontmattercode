@@ -123,6 +123,14 @@ function getRuntimeBridgeScript(route: {
     });
   });
 
+  window.addEventListener('contextmenu', function (evt) {
+    evt.preventDefault();
+    post('cf:contextmenu', {
+      clientX: evt.clientX,
+      clientY: evt.clientY,
+    });
+  });
+
   document.addEventListener('click', function (evt) {
     const target = evt.target && evt.target.closest ? evt.target.closest('a[href]') : null;
     if (!target) return;
