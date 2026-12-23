@@ -1,6 +1,6 @@
 import {
-  Codeframe,
-  type CodeframeFeatures,
+  FrontmatterCode,
+  type FrontmatterCodeFeatures,
   type PlaygroundExample,
   type PlaygroundLayout,
   type PreviewRenderMode,
@@ -77,7 +77,7 @@ function parseRouteAndParams() {
 
   const embed = isEmbedPath || params.get('embed') === '1';
 
-  const features: CodeframeFeatures = {
+  const features: FrontmatterCodeFeatures = {
     tabs: parseTriState(params.get('tabs')) ?? 'auto',
     steps: parseBool(params.get('steps'), true),
     addressBar:
@@ -172,7 +172,7 @@ export function App() {
   return (
     <>
       {ghError && <div className="app-error">{ghError}</div>}
-      <Codeframe
+      <FrontmatterCode
         className="cf-embed-fill"
         example={activeExample}
         features={initial.features}

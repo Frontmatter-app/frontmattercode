@@ -41,7 +41,7 @@ export interface PlaygroundVideo {
   fallbackSrc?: string;
   /** Optional poster image URL. */
   poster?: string;
-  /** Loop playback (default: true). */
+  /** Loop playback (default: false). */
   loop?: boolean;
 }
 
@@ -229,7 +229,7 @@ export interface ConsoleEntry {
   timestamp: number;
 }
 
-export interface CodeframeFeatures {
+export interface FrontmatterCodeFeatures {
   /** File tabs: 'auto' (default) shows only when 2+ files are visible. */
   tabs?: 'auto' | boolean;
   /** Tutorial step switcher when `example.steps` exists. Default: true. */
@@ -250,9 +250,9 @@ export interface CodeframeFeatures {
   lineNumbers?: boolean;
 }
 
-export interface CodeframeProps {
+export interface FrontmatterCodeProps {
   example: PlaygroundExample;
-  features?: CodeframeFeatures;
+  features?: FrontmatterCodeFeatures;
   theme?: ThemePreset;
   onThemeChange?: (theme: ThemePreset) => void;
   showThemeSelector?: boolean;

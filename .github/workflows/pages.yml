@@ -30,7 +30,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build embed app
-        run: pnpm --filter @codeframe/web build
+        run: pnpm --filter @frontmattercode/web build
         env:
           GITHUB_PAGES_BASE: /${{ github.event.repository.name }}/
 

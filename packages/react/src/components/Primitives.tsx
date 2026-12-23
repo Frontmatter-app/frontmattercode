@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { useCodeframe } from '../context/CodeframeContext';
+import { useFrontmatterCode } from '../context/FrontmatterCodeContext';
 import { THEME_PRESETS } from '../themes';
 import type { PlaygroundLayout, ThemePreset } from '../types';
 import { CodeEditor } from './CodeEditor';
@@ -7,16 +7,16 @@ import { ConsoleDrawer } from './ConsoleDrawer';
 import { FileTabs } from './FileTabs';
 import { MiniBrowser } from './MiniBrowser';
 
-export interface CodeframeStepsProps {
+export interface FrontmatterCodeStepsProps {
   showSteps?: boolean;
   showThemeSelector?: boolean;
 }
 
-export function CodeframeSteps({
+export function FrontmatterCodeSteps({
   showSteps = true,
   showThemeSelector = false,
-}: CodeframeStepsProps) {
-  const { steps, activeStepIndex, selectStep, theme, setTheme } = useCodeframe();
+}: FrontmatterCodeStepsProps) {
+  const { steps, activeStepIndex, selectStep, theme, setTheme } = useFrontmatterCode();
   const hasVisibleSteps = Boolean(showSteps && steps && steps.length > 0);
   if (!hasVisibleSteps && !showThemeSelector) return null;
 
@@ -61,19 +61,19 @@ export function CodeframeSteps({
   );
 }
 
-export interface CodeframeTabsProps {
+export interface FrontmatterCodeTabsProps {
   mode?: 'auto' | boolean;
   fileManagement?: boolean;
   format?: boolean;
   exportMenu?: boolean;
 }
 
-export function CodeframeTabs({
+export function FrontmatterCodeTabs({
   mode = 'auto',
   fileManagement = false,
   format: showFormat = false,
   exportMenu = false,
-}: CodeframeTabsProps) {
+}: FrontmatterCodeTabsProps) {
   const {
     files,
     initialFiles,
@@ -90,7 +90,7 @@ export function CodeframeTabs({
     copyShareUrl,
     exportCodePen,
     copyMarkdown,
-  } = useCodeframe();
+  } = useFrontmatterCode();
 
   const shouldRender =
     mode === true ||
@@ -122,15 +122,15 @@ export function CodeframeTabs({
   );
 }
 
-export interface CodeframeEditorProps {
+export interface FrontmatterCodeEditorProps {
   lineNumbers?: boolean;
   floatingReset?: boolean;
 }
 
-export function CodeframeEditor({
+export function FrontmatterCodeEditor({
   lineNumbers = true,
   floatingReset = true,
-}: CodeframeEditorProps) {
+}: FrontmatterCodeEditorProps) {
   const {
     files,
     activeFile,
@@ -140,7 +140,7 @@ export function CodeframeEditor({
     run,
     format,
     reset,
-  } = useCodeframe();
+  } = useFrontmatterCode();
 
   const activeData = files[activeFile] ?? { code: '' };
 
@@ -160,15 +160,15 @@ export function CodeframeEditor({
   );
 }
 
-export interface CodeframePreviewProps {
+export interface FrontmatterCodePreviewProps {
   addressBar?: 'auto' | boolean;
   console?: boolean | 'open';
 }
 
-export function CodeframePreview({
+export function FrontmatterCodePreview({
   addressBar = 'auto',
   console: consoleFeature = false,
-}: CodeframePreviewProps) {
+}: FrontmatterCodePreviewProps) {
   const {
     iframeRef,
     builtHtml,
@@ -193,7 +193,7 @@ export function CodeframePreview({
     consoleOpen,
     setConsoleOpen,
     clearConsole,
-  } = useCodeframe();
+  } = useFrontmatterCode();
 
   const initializedRef = useRef<boolean | 'open' | undefined>(undefined);
   useEffect(() => {
@@ -238,9 +238,9 @@ export function CodeframePreview({
   );
 }
 
-export function CodeframeConsole() {
+export function FrontmatterCodeConsole() {
   const { consoleEntries, consoleOpen, setConsoleOpen, clearConsole } =
-    useCodeframe();
+    useFrontmatterCode();
   return (
     <ConsoleDrawer
       entries={consoleEntries}
@@ -251,19 +251,19 @@ export function CodeframeConsole() {
   );
 }
 
-export interface CodeframeSplitProps {
+export interface FrontmatterCodeSplitProps {
   layout?: PlaygroundLayout;
   defaultSplit?: number;
   editor: ReactNode;
   preview: ReactNode;
 }
 
-export function CodeframeSplit({
+export function FrontmatterCodeSplit({
   layout = 'split',
   defaultSplit = 50,
   editor,
   preview,
-}: CodeframeSplitProps) {
+}: FrontmatterCodeSplitProps) {
   const [splitPercent, setSplitPercent] = useState(defaultSplit);
   const [dragging, setDragging] = useState(false);
   const workspaceRef = useRef<HTMLDivElement | null>(null);

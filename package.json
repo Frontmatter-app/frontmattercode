@@ -1,5 +1,5 @@
 {
-  "name": "codeframe-monorepo",
+  "name": "frontmattercode-monorepo",
   "private": true,
   "type": "module",
   "version": "0.1.0",
@@ -11,10 +11,10 @@
   },
   "packageManager": "pnpm@11.16.0",
   "scripts": {
-    "dev": "pnpm --filter @codeframe/web dev",
-    "build": "pnpm --filter @frontmattercode/react build && pnpm --filter @codeframe/web build",
+    "dev": "pnpm --filter @frontmattercode/web dev",
+    "build": "pnpm --filter @frontmattercode/react build && pnpm --filter @frontmattercode/web build",
     "build:pkg": "pnpm --filter @frontmattercode/react build",
-    "build:web": "pnpm --filter @codeframe/web build",
+    "build:web": "pnpm --filter @frontmattercode/web build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter @frontmattercode/react test",
     "record": "node --experimental-strip-types scripts/record-demos.ts",

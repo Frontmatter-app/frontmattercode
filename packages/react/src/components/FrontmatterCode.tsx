@@ -1,17 +1,17 @@
-import { CodeframeProvider, useCodeframe } from '../context/CodeframeContext';
+import { FrontmatterCodeProvider, useFrontmatterCode } from '../context/FrontmatterCodeContext';
 import { themeOverridesToStyle } from '../themes';
-import type { CodeframeFeatures, CodeframeProps } from '../types';
+import type { FrontmatterCodeFeatures, FrontmatterCodeProps } from '../types';
 import {
-  CodeframeEditor,
-  CodeframePreview,
-  CodeframeSplit,
-  CodeframeSteps,
-  CodeframeTabs,
+  FrontmatterCodeEditor,
+  FrontmatterCodePreview,
+  FrontmatterCodeSplit,
+  FrontmatterCodeSteps,
+  FrontmatterCodeTabs,
 } from './Primitives';
 
 interface ShellBodyProps {
-  features: CodeframeFeatures;
-  layout: NonNullable<CodeframeProps['layout']>;
+  features: FrontmatterCodeFeatures;
+  layout: NonNullable<FrontmatterCodeProps['layout']>;
   defaultSplit: number;
   height: string | number;
   showThemeSelector: boolean;
@@ -19,7 +19,7 @@ interface ShellBodyProps {
   className?: string;
 }
 
-function CodeframeShell({
+function FrontmatterCodeShell({
   features,
   layout,
   defaultSplit,
@@ -28,7 +28,7 @@ function CodeframeShell({
   themeOverrides,
   className,
 }: ShellBodyProps) {
-  const { theme, visibleFileCount } = useCodeframe();
+  const { theme, visibleFileCount } = useFrontmatterCode();
 
   const tabsMode = features.tabs ?? 'auto';
   const showSteps = features.steps ?? true;
@@ -51,30 +51,30 @@ function CodeframeShell({
         ...themeOverridesToStyle(themeOverrides),
       }}
     >
-      <CodeframeSteps
+      <FrontmatterCodeSteps
         showSteps={showSteps}
         showThemeSelector={showThemeSelector}
       />
 
-      <CodeframeSplit
+      <FrontmatterCodeSplit
         layout={layout}
         defaultSplit={defaultSplit}
         editor={
           <>
-            <CodeframeTabs
+            <FrontmatterCodeTabs
               mode={tabsMode}
               fileManagement={fileManagement}
               format={showFormat}
               exportMenu={showExport}
             />
-            <CodeframeEditor
+            <FrontmatterCodeEditor
               lineNumbers={lineNumbers}
               floatingReset={!tabsRendered}
             />
           </>
         }
         preview={
-          <CodeframePreview
+          <FrontmatterCodePreview
             addressBar={features.addressBar ?? 'auto'}
             console={features.console ?? false}
           />
@@ -84,7 +84,7 @@ function CodeframeShell({
   );
 }
 
-export function Codeframe({
+export function FrontmatterCode({
   example,
   features,
   theme,
@@ -100,15 +100,15 @@ export function Codeframe({
   allowFileManagement,
   onFilesChange,
   className,
-}: CodeframeProps) {
-  const mergedFeatures: CodeframeFeatures = {
+}: FrontmatterCodeProps) {
+  const mergedFeatures: FrontmatterCodeFeatures = {
     ...features,
     export: features?.export ?? showExport ?? false,
     fileManagement: features?.fileManagement ?? allowFileManagement ?? false,
   };
 
   return (
-    <CodeframeProvider
+    <FrontmatterCodeProvider
       example={example}
       theme={theme}
       onThemeChange={onThemeChange}
@@ -117,7 +117,7 @@ export function Codeframe({
       onStepChange={onStepChange}
       onFilesChange={onFilesChange}
     >
-      <CodeframeShell
+      <FrontmatterCodeShell
         features={mergedFeatures}
         layout={layout}
         defaultSplit={defaultSplit}
@@ -126,6 +126,6 @@ export function Codeframe({
         themeOverrides={themeOverrides}
         className={className}
       />
-    </CodeframeProvider>
+    </FrontmatterCodeProvider>
   );
 }

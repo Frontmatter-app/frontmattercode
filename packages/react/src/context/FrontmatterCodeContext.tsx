@@ -112,7 +112,7 @@ async function formatCodeWithPrettier(
   return code;
 }
 
-export interface CodeframeContextValue {
+export interface FrontmatterCodeContextValue {
   example: PlaygroundExample;
   steps?: PlaygroundStep[];
   activeStepIndex: number;
@@ -165,17 +165,17 @@ export interface CodeframeContextValue {
   iframeRef: React.RefObject<HTMLIFrameElement | null>;
 }
 
-const CodeframeContext = createContext<CodeframeContextValue | null>(null);
+const FrontmatterCodeContext = createContext<FrontmatterCodeContextValue | null>(null);
 
-export function useCodeframe(): CodeframeContextValue {
-  const ctx = useContext(CodeframeContext);
+export function useFrontmatterCode(): FrontmatterCodeContextValue {
+  const ctx = useContext(FrontmatterCodeContext);
   if (!ctx) {
-    throw new Error('useCodeframe must be used inside <CodeframeProvider>');
+    throw new Error('useFrontmatterCode must be used inside <FrontmatterCodeProvider>');
   }
   return ctx;
 }
 
-export interface CodeframeProviderProps {
+export interface FrontmatterCodeProviderProps {
   example: PlaygroundExample;
   theme?: ThemePreset;
   onThemeChange?: (theme: ThemePreset) => void;
@@ -186,7 +186,7 @@ export interface CodeframeProviderProps {
   children: ReactNode;
 }
 
-export function CodeframeProvider({
+export function FrontmatterCodeProvider({
   example,
   theme: controlledTheme,
   onThemeChange,
@@ -195,7 +195,7 @@ export function CodeframeProvider({
   onStepChange,
   onFilesChange,
   children,
-}: CodeframeProviderProps) {
+}: FrontmatterCodeProviderProps) {
   const steps = example.steps;
   const [activeStepIndex, setActiveStepIndex] = useState(() =>
     resolveStepIndex(steps, initialStep),
@@ -522,7 +522,7 @@ export function CodeframeProvider({
     openInCodePen(example, files);
   }, [example, files]);
 
-  const value: CodeframeContextValue = {
+  const value: FrontmatterCodeContextValue = {
     example,
     steps,
     activeStepIndex,
@@ -579,8 +579,8 @@ export function CodeframeProvider({
   };
 
   return (
-    <CodeframeContext.Provider value={value}>
+    <FrontmatterCodeContext.Provider value={value}>
       {children}
-    </CodeframeContext.Provider>
+    </FrontmatterCodeContext.Provider>
   );
 }

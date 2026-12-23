@@ -83,7 +83,7 @@ export function MiniBrowser({
 
   const rangeStart = videoRange?.[0];
   const rangeEnd = videoRange?.[1];
-  const shouldLoop = video?.loop !== false;
+  const shouldLoop = video?.loop === true;
 
   useEffect(() => {
     if (!showingVideo || !video) return;
@@ -94,7 +94,6 @@ export function MiniBrowser({
       if (rangeStart !== undefined && Math.abs(el.currentTime - rangeStart) > 0.15) {
         el.currentTime = rangeStart;
       }
-      void el.play().catch(() => {});
     };
 
     if (el.readyState >= 1) {
@@ -195,7 +194,6 @@ export function MiniBrowser({
               poster={video.poster}
               playsInline
               muted
-              autoPlay
               controls
               loop={shouldLoop && rangeEnd === undefined}
               onTimeUpdate={rangeEnd !== undefined ? handleTimeUpdate : undefined}

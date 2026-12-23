@@ -178,19 +178,19 @@ describe('loaders', () => {
   });
 
   it('parses short and full GitHub specs', () => {
-    expect(parseGitHubSpec('spruce/codeframe/examples/react-counter')).toEqual({
+    expect(parseGitHubSpec('spruce/frontmattercode/examples/react-counter')).toEqual({
       owner: 'spruce',
-      repo: 'codeframe',
+      repo: 'frontmattercode',
       path: 'examples/react-counter',
     });
 
     expect(
       parseGitHubSpec(
-        'https://github.com/spruce/codeframe/tree/main/examples/react-counter',
+        'https://github.com/spruce/frontmattercode/tree/main/examples/react-counter',
       ),
     ).toEqual({
       owner: 'spruce',
-      repo: 'codeframe',
+      repo: 'frontmattercode',
       branch: 'main',
       path: 'examples/react-counter',
     });
@@ -283,14 +283,14 @@ describe('capabilities and video fallback resolution', () => {
         src: '/recordings/demo/full.mp4',
         fallbackSrc: undefined,
         poster: '/recordings/demo/full.jpg',
-        loop: true,
+        loop: false,
       },
       range: [0, 4],
     });
     expect(resolveActiveVideo(example, 1)).toEqual({
       video: {
         src: '/recordings/demo/s2.mp4',
-        loop: true,
+        loop: false,
       },
       range: undefined,
     });

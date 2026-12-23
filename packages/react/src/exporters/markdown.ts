@@ -27,6 +27,6 @@ export function buildFreeCodeCampMarkdown(
     code.trimEnd(),
     '```',
     '',
-    `[Run "${example.title}" live in Codeframe](${liveUrl})`,
+    `[Run "${example.title}" live in FrontmatterCode](${liveUrl})`,
   ].join('\n');
 }

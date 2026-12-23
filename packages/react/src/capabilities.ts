@@ -246,7 +246,7 @@ export function normalizeVideo(
   if (!video) return undefined;
   if (typeof video === 'string') {
     const trimmed = video.trim();
-    return trimmed ? { src: trimmed, loop: true } : undefined;
+    return trimmed ? { src: trimmed, loop: false } : undefined;
   }
   if (!video.src?.trim()) return undefined;
   return {
@@ -254,7 +254,7 @@ export function normalizeVideo(
     src: video.src.trim(),
     fallbackSrc: video.fallbackSrc?.trim() || undefined,
     poster: video.poster?.trim() || undefined,
-    loop: video.loop ?? true,
+    loop: video.loop ?? false,
   };
 }
 

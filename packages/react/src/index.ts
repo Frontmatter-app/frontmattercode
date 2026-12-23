@@ -1,26 +1,26 @@
-import './styles/codeframe.css';
+import './styles/frontmattercode.css';
 
-export { Codeframe } from './components/Codeframe';
+export { FrontmatterCode } from './components/FrontmatterCode';
 export {
-  CodeframeConsole,
-  CodeframeEditor,
-  CodeframePreview,
-  CodeframeSplit,
-  CodeframeSteps,
-  CodeframeTabs,
+  FrontmatterCodeConsole,
+  FrontmatterCodeEditor,
+  FrontmatterCodePreview,
+  FrontmatterCodeSplit,
+  FrontmatterCodeSteps,
+  FrontmatterCodeTabs,
 } from './components/Primitives';
 export type {
-  CodeframeEditorProps,
-  CodeframePreviewProps,
-  CodeframeSplitProps,
-  CodeframeStepsProps,
-  CodeframeTabsProps,
+  FrontmatterCodeEditorProps,
+  FrontmatterCodePreviewProps,
+  FrontmatterCodeSplitProps,
+  FrontmatterCodeStepsProps,
+  FrontmatterCodeTabsProps,
 } from './components/Primitives';
-export { CodeframeProvider, useCodeframe } from './context/CodeframeContext';
+export { FrontmatterCodeProvider, useFrontmatterCode } from './context/FrontmatterCodeContext';
 export type {
-  CodeframeContextValue,
-  CodeframeProviderProps,
-} from './context/CodeframeContext';
+  FrontmatterCodeContextValue,
+  FrontmatterCodeProviderProps,
+} from './context/FrontmatterCodeContext';
 export { buildPreviewDocument } from './compiler/buildDocument';
 export type { BuildDocumentOptions, BuiltDocument } from './compiler/buildDocument';
 export { getChangedLineNumbers } from './compiler/diff';
@@ -50,8 +50,8 @@ export type {
 export { THEME_PRESETS, themeOverridesToStyle } from './themes';
 export type {
   ChromeAiApiName,
-  CodeframeFeatures,
-  CodeframeProps,
+  FrontmatterCodeFeatures,
+  FrontmatterCodeProps,
   ConsoleEntry,
   FeatureRequirement,
   FeatureRequirementObject,

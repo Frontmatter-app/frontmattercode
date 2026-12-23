@@ -37,11 +37,11 @@ import type {
 } from '../packages/react/src/types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const CODEFRAME_ROOT = resolve(__dirname, '..');
+const FRONTMATTERCODE_ROOT = resolve(__dirname, '..');
 
 type CaptureMode = 'videos' | 'screenshots' | 'both';
 
-interface CodeframeProjectConfig {
+interface FrontmatterCodeProjectConfig {
   examplesDir?: string;
   mediaScope?: 'global' | 'publication';
   recordingsDir?: string;
@@ -204,7 +204,7 @@ function printUsage(): void {
   pnpm screenshot [example-id...] [options]   Capture 2x Retina PNG screenshots of all steps
 
 Options:
-  --dir=<path>                     Project root containing codeframe.config.json or examples/
+  --dir=<path>                     Project root containing frontmattercode.config.json or examples/
   --mode=videos|screenshots|both   Capture videos (+ GIFs), step screenshots, or both
   --all                            Include examples without a "record" block in meta.json
   --browser=<engine>               chromium | firefox | webkit
@@ -222,21 +222,21 @@ Options:
   --watermark-name=<text>          Bottom-right watermark label
   --watermark-avatar=<path>        Bottom-right watermark avatar PNG/JPG path
   --no-watermark                   Disable watermark overlay
-  --url=<origin>                   Use an already-running @codeframe/web server
+  --url=<origin>                   Use an already-running @frontmattercode/web server
   --no-write-meta                  Do not write generated video paths back into meta.json
   --dry-run                        Print capture plan without launching browsers
 `);
 }
 
-function loadProjectConfig(targetDir: string): CodeframeProjectConfig {
-  const cfgPath = join(targetDir, 'codeframe.config.json');
+function loadProjectConfig(targetDir: string): FrontmatterCodeProjectConfig {
+  const cfgPath = join(targetDir, 'frontmattercode.config.json');
   if (!existsSync(cfgPath)) return {};
-  return JSON.parse(readFileSync(cfgPath, 'utf8')) as CodeframeProjectConfig;
+  return JSON.parse(readFileSync(cfgPath, 'utf8')) as FrontmatterCodeProjectConfig;
 }
 
 function buildWatermarkConfig(
   cli: CliOptions,
-  projectCfg: CodeframeProjectConfig,
+  projectCfg: FrontmatterCodeProjectConfig,
 ): WatermarkConfig {
   if (cli.noWatermark) return { enabled: false, name: '' };
 
@@ -367,9 +367,9 @@ function resolveOutputPaths(params: {
   targetDir: string;
   examplesDirName: string;
   exampleId: string;
-  projectCfg: CodeframeProjectConfig;
+  projectCfg: FrontmatterCodeProjectConfig;
 }): ResolvedOutputPaths {
-  const isCodeframeRepo = resolve(params.targetDir) === CODEFRAME_ROOT;
+  const isFrontmatterCodeRepo = resolve(params.targetDir) === FRONTMATTERCODE_ROOT;
 
   if (params.projectCfg.mediaScope === 'publication') {
     // Match `<pubSlug>/demos/<demoPath>` or `<pubSlug>`
@@ -390,13 +390,13 @@ function resolveOutputPaths(params: {
 
   const recRel =
     params.projectCfg.recordingsDir ??
-    (isCodeframeRepo ? 'apps/web/public/recordings' : 'media/recordings');
+    (isFrontmatterCodeRepo ? 'apps/web/public/recordings' : 'media/recordings');
   const shotRel =
     params.projectCfg.screenshotsDir ??
-    (isCodeframeRepo ? 'apps/web/public/screenshots' : 'media/screenshots');
+    (isFrontmatterCodeRepo ? 'apps/web/public/screenshots' : 'media/screenshots');
   const pubPrefix =
     params.projectCfg.publicRecordingsPrefix ??
-    (isCodeframeRepo ? '/recordings' : `/${recRel.replace(/^\/+/, '')}`);
+    (isFrontmatterCodeRepo ? '/recordings' : `/${recRel.replace(/^\/+/, '')}`);
 
   return {
     recordingsDir: join(params.targetDir, recRel, params.exampleId),
@@ -585,7 +585,7 @@ async function startWebServer(params: {
     'pnpm',
     [
       '--filter',
-      '@codeframe/web',
+      '@frontmattercode/web',
       'exec',
       'vite',
       '--host',
@@ -595,7 +595,7 @@ async function startWebServer(params: {
       '--strictPort',
     ],
     {
-      cwd: CODEFRAME_ROOT,
+      cwd: FRONTMATTERCODE_ROOT,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: {
         ...process.env,
@@ -1041,7 +1041,7 @@ async function main(): Promise<void> {
 
   const ffmpeg = captureVideos ? findFfmpegSupport() : null;
   console.log(
-    `Codeframe Capture (${cli.mode}): ${targets.length} example(s)${
+    `FrontmatterCode Capture (${cli.mode}): ${targets.length} example(s)${
       watermark.enabled ? ` • watermark "${watermark.name}"` : ''
     }`,
   );
@@ -1158,7 +1158,7 @@ async function main(): Promise<void> {
           mkdirSync(outPaths.recordingsDir, { recursive: true });
 
           for (const job of jobs) {
-            const tmpVideoDir = mkdtempSync(join(tmpdir(), 'codeframe-rec-'));
+            const tmpVideoDir = mkdtempSync(join(tmpdir(), 'frontmattercode-rec-'));
             const session = await launchCaptureSession({
               engine,
               channel,

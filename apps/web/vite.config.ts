@@ -52,8 +52,8 @@ function collectExampleFiles(rootDir: string, currentDir = rootDir): Record<stri
   return out;
 }
 
-function codeframeExamplesPlugin(): Plugin {
-  const virtualId = 'virtual:codeframe-examples';
+function frontmattercodeExamplesPlugin(): Plugin {
+  const virtualId = 'virtual:frontmattercode-examples';
   const resolvedId = `\0${virtualId}`;
   const examplesDir = resolve(
     process.env.CF_EXAMPLES_DIR || resolve(__dirname, '../../examples'),
@@ -63,7 +63,7 @@ function codeframeExamplesPlugin(): Plugin {
     : null;
 
   return {
-    name: 'codeframe-virtual-examples',
+    name: 'frontmattercode-virtual-examples',
     resolveId(id) {
       if (id === virtualId) return resolvedId;
       return null;
@@ -127,7 +127,7 @@ function codeframeExamplesPlugin(): Plugin {
 
 export default defineConfig({
   base: process.env.GITHUB_PAGES_BASE || '/',
-  plugins: [codeframeExamplesPlugin(), react()],
+  plugins: [frontmattercodeExamplesPlugin(), react()],
   server: {
     fs: {
       allow: [
@@ -141,7 +141,7 @@ export default defineConfig({
     alias: {
       '@frontmattercode/react/styles.css': resolve(
         __dirname,
-        '../../packages/react/src/styles/codeframe.css',
+        '../../packages/react/src/styles/frontmattercode.css',
       ),
       '@frontmattercode/react': resolve(__dirname, '../../packages/react/src/index.ts'),
     },

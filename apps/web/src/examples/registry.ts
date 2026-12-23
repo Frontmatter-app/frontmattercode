@@ -9,7 +9,7 @@ import {
   type PlaygroundVideo,
   normalizeVideo,
 } from '@frontmattercode/react';
-import rawExampleFiles from 'virtual:codeframe-examples';
+import rawExampleFiles from 'virtual:frontmattercode-examples';
 
 interface MetaJson {
   title?: string;
@@ -107,7 +107,7 @@ function buildFileMap(
 
 const STARTER_EXAMPLE: PlaygroundExample = {
   id: 'starter',
-  title: 'Codeframe Starter',
+  title: 'FrontmatterCode Starter',
   activeFile: 'main.js',
   files: {
     'index.html': {

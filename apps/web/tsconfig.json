@@ -4,7 +4,7 @@
     "types": ["vite/client"],
     "paths": {
       "@frontmattercode/react": ["../../packages/react/src/index.ts"],
-      "@frontmattercode/react/styles.css": ["../../packages/react/src/styles/codeframe.css"]
+      "@frontmattercode/react/styles.css": ["../../packages/react/src/styles/frontmattercode.css"]
     }
   },
   "include": ["src"]

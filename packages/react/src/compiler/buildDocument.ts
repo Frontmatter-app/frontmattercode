@@ -45,7 +45,7 @@ function getRuntimeBridgeScript(route: {
     pathname: `/${route.pathname}`,
     search: route.search,
     hash: route.hash,
-    href: `https://codeframe.local/${route.pathname}${route.search}${route.hash}`,
+    href: `https://frontmattercode.local/${route.pathname}${route.search}${route.hash}`,
   });
   return `(function () {
   window.__CF_LOCATION__ = ${locationJson};
@@ -153,7 +153,7 @@ function defaultHtmlTemplate(entryScriptPath?: string): string {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Codeframe Preview</title>
+    <title>FrontmatterCode Preview</title>
   </head>
   <body>
     <div id="root"></div>${scriptTag}
