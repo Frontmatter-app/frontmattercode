@@ -1,6 +1,6 @@
 {
   "name": "@frontmattercode/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Composable, zero-bloat React code playground with multi-step diffs and automatic video fallbacks.",
   "type": "module",
   "license": "MIT",
